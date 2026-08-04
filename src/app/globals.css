@@ -1,0 +1,503 @@
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700&display=swap");
+@import "tailwindcss";
+@import 'lenis/dist/lenis.css';
+
+@theme {
+  --color-bg: #f8f8f5;
+  --color-ink: #121216;
+  --color-muted: #6e6e76;
+  --color-line: rgba(18, 18, 22, 0.09);
+  --color-line-soft: rgba(18, 18, 22, 0.055);
+  --color-live: #35c26a;
+
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html {
+  scroll-behavior: auto; /* Lenis owns scrolling */
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Gradient lives on TEXT only — never on a button or a panel. */
+  .text-gradient {
+    background-image: linear-gradient(
+      96deg,
+      #16161c 0%,
+      #3a3a8c 30%,
+      #6b4bd8 58%,
+      #b85ea0 88%
+    );
+    background-size: 230% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: sweep 14s cubic-bezier(0.22, 0.61, 0.36, 1) infinite alternate;
+    padding-bottom: 0.06em; /* stops descenders clipping */
+  }
+
+  .micro {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+}
+
+@keyframes sweep {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.up {
+  opacity: 0;
+  animation: up 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .up {
+    opacity: 1;
+  }
+  .text-gradient {
+    background-position: 0 0;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #6b4bd8;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+/* ============================================================
+   WORK — uniform staggered grid
+   Every frame is 4:3. Layout stays constant; only the reveal
+   mechanic differs per card.
+   ============================================================ */
+
+.work {
+  position: relative;
+  padding: clamp(90px, 12vw, 170px) 0 clamp(80px, 10vw, 140px);
+}
+
+/* --- head --- */
+.work-head {
+  display: grid;
+  gap: 16px;
+  padding-bottom: clamp(44px, 6vw, 80px);
+  border-bottom: 1px solid var(--color-line);
+  margin-bottom: clamp(44px, 6vw, 80px);
+}
+@media (min-width: 880px) {
+  .work-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+.work-head h2 {
+  margin: 0;
+  font-size: clamp(2rem, 4.4vw, 3.3rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+.work-head h2 b {
+  font-weight: 700;
+}
+.work-head .count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+}
+.work-head .count i {
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+/* --- grid --- */
+.work-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 56px 32px;
+}
+@media (min-width: 900px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 104px 32px;
+  }
+  /* the stagger — right column drops down */
+  .work-grid > .card:nth-child(even) {
+    margin-top: 96px;
+  }
+}
+
+/* --- card --- */
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 4 / 3; /* identical for every project */
+  background: #eceaf2;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out-soft);
+  will-change: transform;
+}
+.card:hover .frame img {
+  transform: scale(1.035);
+}
+
+.frame .go {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-size: 14px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.4s var(--ease-out-soft), transform 0.5s var(--ease-out-soft);
+}
+.card:hover .frame .go {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- card text --- */
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  color: var(--color-muted);
+}
+.card-meta b {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.card-meta .sep {
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.card h3 {
+  margin: 10px 0 0;
+  font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  position: relative;
+  display: inline-block;
+}
+.card h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease-out-soft);
+}
+.card:hover h3::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.card p {
+  margin: 8px 0 0;
+  max-width: 42ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* --- footer link --- */
+.work-foot {
+  margin-top: clamp(64px, 8vw, 112px);
+  padding-top: 26px;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.work-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.work-foot a span {
+  transition: transform 0.35s var(--ease-out-soft);
+}
+.work-foot a:hover span {
+  transform: translateX(4px);
+}
+
+/* ============================================================
+   REVEALS — layout identical, mechanic varies
+   ============================================================ */
+.card .frame,
+.card .frame img,
+.card .slices {
+  will-change: clip-path, transform, filter;
+}
+
+/* text (shared by all four) */
+.card-meta,
+.card h3,
+.card p {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.7s var(--ease-out-soft) var(--d, 0ms),
+    transform 0.7s var(--ease-out-soft) var(--d, 0ms);
+}
+.in .card-meta {
+  --d: 240ms;
+}
+.in h3 {
+  --d: 320ms;
+}
+.in p {
+  --d: 400ms;
+}
+.in .card-meta,
+.in h3,
+.in p {
+  opacity: 1;
+  transform: none;
+}
+
+/* r1 — wipe up */
+.r1 .frame {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.1s var(--ease-out-soft);
+}
+.r1.in .frame {
+  clip-path: inset(0 0 0 0);
+}
+.r1 .frame img {
+  transform: scale(1.12);
+  transition: transform 1.4s var(--ease-out-soft);
+}
+.r1.in .frame img {
+  transform: scale(1);
+}
+
+/* r2 — wipe across from the left */
+.r2 .frame {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.15s var(--ease-out-soft);
+}
+.r2.in .frame {
+  clip-path: inset(0 0 0 0);
+}
+.r2 .frame img {
+  transform: scale(1.15) translateX(3%);
+  transition: transform 1.5s var(--ease-out-soft);
+}
+.r2.in .frame img {
+  transform: scale(1) translateX(0);
+}
+
+/* r3 — vertical slices rise in sequence */
+.r3 .slices {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 2;
+}
+.r3 .slices span {
+  flex: 1;
+  background: var(--color-bg);
+  transform: translateY(0);
+  transition: transform 0.85s var(--ease-out-soft);
+  transition-delay: calc(var(--n) * 90ms);
+}
+.r3.in .slices span {
+  transform: translateY(-101%);
+}
+.r3 .frame img {
+  transform: scale(1.08);
+  transition: transform 1.5s var(--ease-out-soft);
+}
+.r3.in .frame img {
+  transform: scale(1);
+}
+
+/* r4 — focus pull */
+.r4 .frame img {
+  opacity: 0;
+  filter: blur(16px);
+  transform: scale(1.16);
+  transition: opacity 1s var(--ease-out-soft), filter 1.3s var(--ease-out-soft),
+    transform 1.4s var(--ease-out-soft);
+}
+.r4.in .frame img {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .frame,
+  .card .frame img,
+  .card-meta,
+  .card h3,
+  .card p {
+    clip-path: none !important;
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .r3 .slices {
+    display: none;
+  }
+}
+
+/* ============================================================
+   ABOUT — statement only
+   ============================================================ */
+
+.about {
+  position: relative;
+  padding: clamp(80px, 10vw, 150px) 0 clamp(80px, 10vw, 140px);
+  border-top: 1px solid var(--color-line);
+}
+
+.ab-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 1000px) {
+  .ab-row {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.ab-label {
+  color: var(--color-muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ab-label i {
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+@media (min-width: 1000px) {
+  .ab-label {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+}
+
+.ab-statement {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+  font-weight: 400;
+  line-height: 1.42;
+  letter-spacing: -0.028em;
+  color: var(--color-muted);
+}
+@media (min-width: 700px) {
+  .ab-statement {
+    max-width: 30ch;
+  }
+}
+.ab-statement + .ab-statement {
+  margin-top: 1.1em;
+}
+/* emphasis resolves from muted to ink as you read it */
+.ab-statement b {
+  font-weight: 500;
+  color: var(--color-muted);
+  transition: color 0.9s var(--ease-out-soft) var(--d, 0ms);
+}
+.in .ab-statement b {
+  color: var(--color-ink);
+}
+
+.ab-rise {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s var(--ease-out-soft) var(--d, 0ms),
+    transform 0.8s var(--ease-out-soft) var(--d, 0ms);
+}
+.in .ab-rise {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-rise {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ab-statement b {
+    color: var(--color-ink);
+  }
+}
